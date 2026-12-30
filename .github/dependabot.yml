@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ["*"] }
+  # A new version of Soaig comes the next day, in one pull request.
+  - package-ecosystem: docker
+    directories: [/, /tests]
+    schedule: { interval: daily }
+    cooldown: { default-days: 7, exclude: ["ltoinel/*"] }
+    groups:
+      soaig: { patterns: ["ltoinel/*"] }
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }

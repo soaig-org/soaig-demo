@@ -1,0 +1,76 @@
+# Every day: does the demonstration still work with the next version of Soaig, and did
+# someone find a vulnerability in the published image?
+name: Daily
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  next-version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: soaig-org/soaig-core
+          path: core
+      - name: What a visitor can do, with the sources of soaig-core
+        run: ./demo.sh test
+        env:
+          SOAIG_CORE: core
+
+  scan:
+    name: scan (${{ matrix.architecture }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: [amd64, arm64]
+    steps:
+      - name: Known vulnerabilities that have a fix
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: docker.io/ltoinel/soaig-demo:latest
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+        env:
+          TRIVY_PLATFORM: linux/${{ matrix.architecture }}
+
+  # A failed schedule only warns the last author of this file, an issue warns
+  # everyone who watches the repository.
+  report:
+    needs: [next-version, scan]
+    if: failure()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue, once
+        run: |
+          opened=$(gh issue list --app github-actions --limit 100 --json title --jq 'any(.[]; .title == env.TITLE)')
+          "$opened" || gh issue create --title "$TITLE" --body "$BODY"
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          TITLE: The daily check of the demonstration failed
+          BODY: |
+            See [its log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+
+            - `next-version`: a change of soaig-core breaks the demonstration. Adapt it here before the next version, or fix soaig-core.
+            - `scan`: the published image has a high or critical vulnerability that has a fix. Start the workflow CI on `main` to publish it again with the corrections of Alpine. If it comes from Soaig, it needs a new version of soaig-core.
+
+            Close this issue once the check passes.
