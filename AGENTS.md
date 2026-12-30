@@ -31,7 +31,7 @@ shellcheck demo.sh image/*.sh tools/*.sh
 - The demonstration sends no traffic by itself, and the browser never chooses what is sent.
 - No secret in the image: each start makes new ones. The keys of `image/*.yaml` only open the sample API.
 - A plugin that the image of the gateway does not hold comes from the marketplace, when the image is built: add its name in `tools/update-catalog.sh`, and run it.
-- The image keeps the name `ltoinel/soaig-demo` and the tag `latest`: demo.soaig.org follows them.
+- The image keeps the name `ghcr.io/soaig-org/soaig-demo` and the tag `latest`: demo.soaig.org follows them.
 - The English and the French home pages change together.
 - `image/site/session.js` writes where the portal keeps its session, `soaig.token`: it changes with soaig-portal.
 

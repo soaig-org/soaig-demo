@@ -10,9 +10,9 @@ updates:
   - package-ecosystem: docker
     directories: [/, /tests]
     schedule: { interval: daily }
-    cooldown: { default-days: 7, exclude: ["ltoinel/*"] }
+    cooldown: { default-days: 7, exclude: ["*soaig-*"] }
     groups:
-      soaig: { patterns: ["ltoinel/*"] }
+      soaig: { patterns: ["*soaig-*"] }
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: weekly }
