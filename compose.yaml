@@ -4,7 +4,7 @@ name: soaig-demo
 
 services:
   demo:
-    image: ${SOAIG_DEMO_IMAGE:-ghcr.io/soaig-org/soaig-demo:latest}
+    image: ${SOAIG_DEMO_IMAGE:-ltoinel/soaig-demo:latest}
     environment:
       # Starts again as new every day.
       DEMO_LIFETIME: 1d

@@ -46,7 +46,7 @@ curl -H 'X-API-Key: demo-key-do-not-use-in-production' http://localhost:8080/boo
 
 ## Put it online
 
-The demonstration needs Docker 28 or a later version. Its image, `ghcr.io/soaig-org/soaig-demo`, is for amd64 and arm64. [Caddy](https://caddyserver.com) stands in front of it.
+The demonstration needs Docker 28 or a later version. Its image, `ltoinel/soaig-demo`, is on Docker Hub from the version 0.9.0, for amd64 and arm64. [Caddy](https://caddyserver.com) stands in front of it.
 
 Send the name to your server in the DNS, and keep the demonstration away from the rest of your network: only the ports below lead to it. Copy [`compose.yaml`](compose.yaml) on it, and nothing else of this repository.
 
