@@ -20,21 +20,29 @@ function _M.alias(address)
   return ("198.%d.%d.%d"):format(18 + a % 2, b, c)
 end
 
---- Answers like the Admin API to who signs in or out. The token means nothing: the
--- front door puts the one of the account "demo" on every request.
+local function answer(status, document)
+  ngx.status = status
+  ngx.header["Content-Type"] = "application/json"
+  ngx.header["Cache-Control"] = "no-store"
+  ngx.say(cjson.encode(document))
+end
+
+--- Answers like the Admin API to who signs in or out. The token and the key mean nothing:
+-- the front door puts the one of the account "demo" on every request.
 function _M.sign_in()
   local method = ngx.req.get_method()
   if method == "DELETE" then
     return ngx.exit(204)
   end
-  if method ~= "POST" then
+  if method ~= "POST" and method ~= "PUT" then
     return ngx.exit(403)
   end
   ngx.req.discard_body()
-  ngx.status = 201
-  ngx.header["Content-Type"] = "application/json"
-  ngx.header["Cache-Control"] = "no-store"
-  ngx.say(cjson.encode({ token = "demo", expires_at = os.date("!%Y-%m-%dT%H:%M:%SZ", ngx.time() + SESSION_SECONDS) }))
+  if method == "PUT" then
+    return answer(200, { key = "demo" })
+  end
+  local expires_at = os.date("!%Y-%m-%dT%H:%M:%SZ", ngx.time() + SESSION_SECONDS)
+  answer(201, { token = "demo", expires_at = expires_at })
 end
 
 return _M
