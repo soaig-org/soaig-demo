@@ -4,7 +4,9 @@
 #
 #   tools/image-size.sh IMAGE    in a registry. Needs Docker and jq
 set -eu
-limit=160
+# 160 again with the version 0.12.0 of Soaig: until then, the image of the gateway also holds
+# the plugins that come from the marketplace.
+limit=165
 
 # The attestations stand beside the image, with an unknown platform.
 digest=$(docker buildx imagetools inspect --raw "$1" |

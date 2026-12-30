@@ -5,6 +5,8 @@
 set -eu
 
 here=/opt/demo
+# Those that the image of the gateway does not hold.
+plugins=/etc/soaig/plugins
 run=/tmp/demo
 umask 077
 rm -rf "$run" /tmp/soaig
@@ -46,7 +48,7 @@ control_plane() {
   SOAIG_ADMIN_TOKEN=$(random)
   SOAIG_DATABASE_URL="postgres://soaig@/postgres?host=$run" SOAIG_ADMIN_TOKEN=$SOAIG_ADMIN_TOKEN \
     SOAIG_ADMIN_LISTEN=127.0.0.1:8001 SOAIG_SYNC_LISTEN=127.0.0.1:8005 \
-    SOAIG_TLS_DIR="$run/tls/control-plane" SOAIG_UPDATE_CHECK=off \
+    SOAIG_TLS_DIR="$run/tls/control-plane" SOAIG_UPDATE_CHECK=off SOAIG_PLUGINS_DIR="$plugins" \
     SOAIG_MARKETPLACE="$here/marketplace" soaig-control-plane > /dev/null &
   until_ready wget -qO- http://127.0.0.1:8001/readyz
 }
@@ -54,6 +56,7 @@ control_plane() {
 gateway() {
   # Only the front door can tell the address of a visitor, which it hides.
   SOAIG_CONTROL_PLANE=localhost:8005 SOAIG_TLS_DIR="$run/tls/demo" SOAIG_SNAPSHOT="$run/snapshot.json" \
+    SOAIG_PLUGINS="bundled $(cd "$plugins" && echo *)" \
     SOAIG_TRUSTED_PROXIES=127.0.0.1 SOAIG_WORKERS=1 SOAIG_WORKER_CONNECTIONS=2048 SOAIG_COUNTERS_SIZE=8m \
     SOAIG_METRICS_SIZE=4m SOAIG_ACCESS_LOG=off SOAIG_LOG_LEVEL=crit soaig-gateway &
   until_ready wget -qO- http://127.0.0.1:8100/ready

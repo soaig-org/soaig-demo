@@ -88,7 +88,7 @@ The checks run in CI. To run them before each commit and push too, install [left
 ### Follow a new version of Soaig
 
 1. Dependabot opens a pull request that puts the new version in the [`Dockerfile`](Dockerfile).
-2. Run `tools/update-catalog.sh`, which puts the last catalog of the marketplace there too, then `tools/licenses.sh` if the image of PostgreSQL changed.
+2. Run `tools/update-catalog.sh`. It puts there the last catalog of the marketplace, and the last version of the plugins that the demonstration takes from it: without access to the internet, it cannot install them when it starts. Run `tools/licenses.sh` too if the image of PostgreSQL changed.
 3. Merge, then start the workflow [`CI`](.github/workflows/ci.yml) on `main`. It tests the image, waits for an approval, then publishes the very image that it tested, with the version of Soaig and `latest`, and signs it.
 
 A correction of the demonstration alone is published the same way: it replaces the image of the same version.

@@ -6,7 +6,7 @@ The public demonstration of [Soaig](https://github.com/soaig-org/soaig-core), on
 
 | Path | Role |
 | --- | --- |
-| `Dockerfile` | The image. Names the version of Soaig and the catalog of the marketplace |
+| `Dockerfile` | The image. Names the version of Soaig, the catalog of the marketplace and the plugins that come from it |
 | `image/` | What the image adds, in `/opt/demo`: start, front door (`nginx.conf`, `visitors.lua`), sample API, traffic, configuration of the two workspaces |
 | `image/site/` | Home page, in English and in French |
 | `compose.yaml`, `compose.behind-proxy.yaml` | The demonstration on a server |
@@ -30,6 +30,7 @@ shellcheck demo.sh image/*.sh tools/*.sh
 - Visitors only read. What a visitor sends never reaches another one: no real address, no text of a request. A new text in the portal that comes from the clients needs a check in `tests/`.
 - The demonstration sends no traffic by itself, and the browser never chooses what is sent.
 - No secret in the image: each start makes new ones. The keys of `image/*.yaml` only open the sample API.
+- A plugin that the image of the gateway does not hold comes from the marketplace, when the image is built: add its name in `tools/update-catalog.sh`, and run it.
 - The image keeps the name `ltoinel/soaig-demo` and the tag `latest`: demo.soaig.org follows them.
 - The English and the French home pages change together.
 - `image/site/session.js` writes where the portal keeps its session, `soaig.token`: it changes with soaig-portal.
