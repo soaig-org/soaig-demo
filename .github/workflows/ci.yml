@@ -1,5 +1,5 @@
 # Tests the image for each architecture. Started by hand on "main", it then publishes
-# the very images that passed. The "release" environment holds DOCKERHUB_TOKEN.
+# the very images that passed. The "release" environment can ask for an approval.
 name: CI
 
 on:
@@ -131,6 +131,7 @@ jobs:
     permissions:
       contents: read
       id-token: write # keyless signature
+      packages: write # the image
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -144,8 +145,9 @@ jobs:
           cache-binary: false
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
-          username: ltoinel
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
       - name: Publish
         id: publish
         run: |
@@ -153,9 +155,9 @@ jobs:
             --metadata-file result.json oci-layout://image-amd64 oci-layout://image-arm64
           echo "digest=$(jq -er '."containerimage.descriptor".digest' result.json)" >> "$GITHUB_OUTPUT"
         env:
-          IMAGE: ltoinel/soaig-demo
+          IMAGE: ghcr.io/soaig-org/soaig-demo
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Sign
-        run: cosign sign --yes "ltoinel/soaig-demo@${DIGEST}"
+        run: cosign sign --yes "ghcr.io/soaig-org/soaig-demo@${DIGEST}"
         env:
           DIGEST: ${{ steps.publish.outputs.digest }}
