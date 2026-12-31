@@ -97,7 +97,7 @@ func TestVisitorsOnlyRead(t *testing.T) {
 		{"DELETE", "/v1/me/tokens/visitors"},
 		{"POST", "/v1/mcp/tools"},
 		{"PATCH", "/v1/users/demo"},
-		{"PUT", "/v1/session"},
+		{"PATCH", "/v1/session"},
 	} {
 		if body := ask(t, request.method, request.path, "{}", nil, 403); !strings.Contains(body, `"read_only"`) {
 			t.Errorf("%s %s was refused by something else: %s", request.method, request.path, body)
@@ -127,6 +127,9 @@ func TestSignIn(t *testing.T) {
 	}
 	if session.Token != "demo" || time.Until(session.ExpiresAt) < time.Hour {
 		t.Errorf("unexpected session: %s", body)
+	}
+	if body := ask(t, "PUT", "/v1/session", "", nil, 200); !strings.Contains(body, `"key":"demo"`) {
+		t.Errorf("unexpected key: %s", body)
 	}
 	ask(t, "DELETE", "/v1/session", "", nil, 204)
 }

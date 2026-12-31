@@ -33,7 +33,7 @@ shellcheck demo.sh image/*.sh tools/*.sh
 - A plugin that the image of the gateway does not hold comes from the marketplace, when the image is built: add its name in `tools/update-catalog.sh`, and run it.
 - The image is published as `ghcr.io/soaig-org/soaig-demo`, with the tag `latest` that a demonstration online follows. The versions before 0.12.0 are `ltoinel/soaig-demo`, on Docker Hub.
 - The English and the French home pages change together.
-- `image/site/session.js` writes where the portal keeps its session, `soaig.token`: it changes with soaig-portal.
+- `image/site/session.js` writes where the portal keeps its session, `soaig.session`, and `soaig.token` before 0.13: it changes with soaig-portal.
 
 ## Rules of every Soaig repository
 
