@@ -42,7 +42,7 @@ jobs:
       - name: Known vulnerabilities that have a fix
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: docker.io/ltoinel/soaig-demo:latest
+          image-ref: ghcr.io/soaig-org/soaig-demo:latest
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"

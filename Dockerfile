@@ -2,13 +2,13 @@
 # Public demonstration of Soaig: a gateway, its control plane, their database and a
 # sample API in one container, that visitors can only read. See README.md.
 # demo.sh replaces these two by images made from the sources of soaig-core.
-FROM ltoinel/soaig-gateway:0.11.0@sha256:2ea2e256c16445893068259c75c112c61e18f75683069f8cbe48c493a1674477 AS gateway
-FROM ltoinel/soaig-control-plane:0.11.0@sha256:141ec78d0ee07e9d6035ebad407d5244332b34b30303bf912031ffa9eb116422 AS control-plane
+FROM ghcr.io/soaig-org/soaig-gateway:0.12.0@sha256:98941a62b212b808c4dbaeb03ca1a04410b2539fe30af79d844a475afdaeedcb AS gateway
+FROM ghcr.io/soaig-org/soaig-control-plane:0.12.0@sha256:604ea83eecbdf1320612820cbd0ff464276bdf0926c6d272022b4612cf84c681 AS control-plane
 
 # Written by tools/update-catalog.sh, with the plugins that the gateway does not hold.
 FROM scratch AS catalog
-ADD --chmod=644 --checksum=sha256:f58d61a089abce1e1d0d7ca4fac25bb35517017b8aa6eef6a048dbd43c968e40 \
-  https://raw.githubusercontent.com/soaig-org/soaig-marketplace/c0af60203a5a73468ac4bc9681f57dfe3ab29fca/marketplace.json /
+ADD --chmod=644 --checksum=sha256:89444e6aee016ad6fa9f569c0d8f3977fac9df85846f764e9a31a8dc8798c235 \
+  https://raw.githubusercontent.com/soaig-org/soaig-marketplace/c62af4ba87a39f1fe400186e636683cfbe7a12af/marketplace.json /
 FROM scratch AS plugins-any
 ADD --unpack=true --checksum=sha256:4380e0953a376ef35094fab2fc2a666ca03be04fe5207f1f6cff34c36e8641c9 \
   https://github.com/soaig-org/soaig-marketplace/releases/download/ban-0.1.1/ban-0.1.1-any.tar.gz /
