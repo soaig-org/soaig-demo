@@ -7,27 +7,27 @@ FROM ghcr.io/soaig-org/soaig-control-plane:0.12.0@sha256:604ea83eecbdf1320612820
 
 # Written by tools/update-catalog.sh, with the plugins that the gateway does not hold.
 FROM scratch AS catalog
-ADD --chmod=644 --checksum=sha256:89444e6aee016ad6fa9f569c0d8f3977fac9df85846f764e9a31a8dc8798c235 \
-  https://raw.githubusercontent.com/soaig-org/soaig-marketplace/c62af4ba87a39f1fe400186e636683cfbe7a12af/marketplace.json /
+ADD --chmod=644 --checksum=sha256:9b12b648a3c416016e27b1e0947e2f4023bc6e735243b9517ea10154c547c01f \
+  https://raw.githubusercontent.com/soaig-org/soaig-marketplace/c4075fbfb97942c55ed95d6177b2ee91ec465ebf/marketplace.json /
 FROM scratch AS plugins-any
-ADD --unpack=true --checksum=sha256:4380e0953a376ef35094fab2fc2a666ca03be04fe5207f1f6cff34c36e8641c9 \
-  https://github.com/soaig-org/soaig-marketplace/releases/download/ban-0.1.1/ban-0.1.1-any.tar.gz /
-ADD --unpack=true --checksum=sha256:09a9b11db15da30d5337f2d157cbe5d7b69f4a94a14e2d3c4519971814d8e608 \
-  https://github.com/soaig-org/soaig-marketplace/releases/download/llm-proxy-0.2.4/llm-proxy-0.2.4-any.tar.gz /
-ADD --unpack=true --checksum=sha256:a58bc47bc2444e973c9f1eefac48eece2a5ea12b1e36994209f9c92e66113d6e \
-  https://github.com/soaig-org/soaig-marketplace/releases/download/mcp-0.1.2/mcp-0.1.2-any.tar.gz /
-ADD --unpack=true --checksum=sha256:e938abde6c3998ced0471adbff317a31126b535d2d4ac86f815f602b52824328 \
-  https://github.com/soaig-org/soaig-marketplace/releases/download/token-budget-0.2.3/token-budget-0.2.3-any.tar.gz /
+ADD --unpack=true --checksum=sha256:f5561825b8ee7f0924d153c0c9188a6c9371b938aaf53b2e7eaaa0b6b53149a4 \
+  https://github.com/soaig-org/soaig-marketplace/releases/download/ban-0.1.2/ban-0.1.2-any.tar.gz /
+ADD --unpack=true --checksum=sha256:2cfe52931fc20858a3cf76511274570e9bce6c72c00b5f3b7d3e4f1f9a3a1dc7 \
+  https://github.com/soaig-org/soaig-marketplace/releases/download/llm-proxy-0.2.5/llm-proxy-0.2.5-any.tar.gz /
+ADD --unpack=true --checksum=sha256:91f0aaf459decc3372b41eeb4964ac3744d0fdfbe4eda8e4595270b975c388e0 \
+  https://github.com/soaig-org/soaig-marketplace/releases/download/mcp-0.1.3/mcp-0.1.3-any.tar.gz /
+ADD --unpack=true --checksum=sha256:86aa8636d7ffd1c6610677fad6f05e48242c7e9b729d2db3ae99fda323d6dc86 \
+  https://github.com/soaig-org/soaig-marketplace/releases/download/token-budget-0.2.4/token-budget-0.2.4-any.tar.gz /
 FROM plugins-any AS plugins-amd64
-ADD --unpack=true --checksum=sha256:f2b26dcbf52bd603f88883b873866d74ce9715d4579141eb66671880873c0985 \
-  https://github.com/soaig-org/soaig-marketplace/releases/download/geoip-0.3.0/geoip-0.3.0-linux-amd64.tar.gz /
-ADD --unpack=true --checksum=sha256:b1539372a22df133f47d7458b007fb1525512c55e97f4e991e520cd7426e1de6 \
-  https://github.com/soaig-org/soaig-marketplace/releases/download/waf-0.3.0/waf-0.3.0-linux-amd64.tar.gz /
+ADD --unpack=true --checksum=sha256:89714a85ca889eb819d5c319a4950f34df3c2307fc1abfbd9bc1812786266b07 \
+  https://github.com/soaig-org/soaig-marketplace/releases/download/geoip-0.3.1/geoip-0.3.1-linux-amd64.tar.gz /
+ADD --unpack=true --checksum=sha256:004010d5d8158a63e54e339351c9873b8f461721e200bf09e6537a43644422f2 \
+  https://github.com/soaig-org/soaig-marketplace/releases/download/waf-0.3.1/waf-0.3.1-linux-amd64.tar.gz /
 FROM plugins-any AS plugins-arm64
-ADD --unpack=true --checksum=sha256:f2b26dcbf52bd603f88883b873866d74ce9715d4579141eb66671880873c0985 \
-  https://github.com/soaig-org/soaig-marketplace/releases/download/geoip-0.3.0/geoip-0.3.0-linux-arm64.tar.gz /
-ADD --unpack=true --checksum=sha256:3d77ea6b44238c33d9577b57860624e24b342f35b5d91d5c02a4ce4a9756b20a \
-  https://github.com/soaig-org/soaig-marketplace/releases/download/waf-0.3.0/waf-0.3.0-linux-arm64.tar.gz /
+ADD --unpack=true --checksum=sha256:89714a85ca889eb819d5c319a4950f34df3c2307fc1abfbd9bc1812786266b07 \
+  https://github.com/soaig-org/soaig-marketplace/releases/download/geoip-0.3.1/geoip-0.3.1-linux-arm64.tar.gz /
+ADD --unpack=true --checksum=sha256:03af0dc2fecbbd1e0bc000dbdfcfa35782048926f9b72da446145625c8099aa0 \
+  https://github.com/soaig-org/soaig-marketplace/releases/download/waf-0.3.1/waf-0.3.1-linux-arm64.tar.gz /
 # End of what it writes.
 FROM plugins-${TARGETARCH} AS plugins
 
