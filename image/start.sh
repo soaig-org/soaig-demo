@@ -44,12 +44,13 @@ database() {
 
 control_plane() {
   soaigctl certs --dir "$run/tls" --host localhost --data-plane demo > /dev/null
-  # The token of the administrator stays in this process and in the control plane.
+  # The token of the administrator stays in this process and in the control plane. The visitors
+  # have no password to protect: they may come in HTTP, and stay.
   SOAIG_ADMIN_TOKEN=$(random)
   SOAIG_DATABASE_URL="postgres://soaig@/postgres?host=$run" SOAIG_ADMIN_TOKEN=$SOAIG_ADMIN_TOKEN \
     SOAIG_ADMIN_LISTEN=127.0.0.1:8001 SOAIG_SYNC_LISTEN=127.0.0.1:8005 \
     SOAIG_TLS_DIR="$run/tls/control-plane" SOAIG_UPDATE_CHECK=off SOAIG_PLUGINS_DIR="$plugins" \
-    SOAIG_MARKETPLACE="$here/marketplace" soaig-control-plane > /dev/null &
+    SOAIG_ADMIN_HTTPS_ONLY=off SOAIG_SESSION_IDLE_MINUTES=off SOAIG_MARKETPLACE="$here/marketplace" soaig-control-plane > /dev/null &
   until_ready wget -qO- http://127.0.0.1:8001/readyz
 }
 

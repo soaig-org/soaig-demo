@@ -11,6 +11,17 @@ post() {
   wget -qO- --header "Authorization: Bearer $2" --header "Content-Type: application/json" --post-data "$3" "http://$api$1"
 }
 
+# password_alone removes the second factor of a new installation. This wget sends no PUT. The
+# control plane gives up when the client leaves too early: it waits a second.
+password_alone() {
+  document='{"methods":[]}'
+  {
+    printf 'PUT /v1/second-factor HTTP/1.0\r\nAuthorization: Bearer %s\r\n' "$SOAIG_ADMIN_TOKEN"
+    printf 'Content-Type: application/json\r\nContent-Length: %s\r\n\r\n%s' "${#document}" "$document"
+    sleep 1
+  } | nc 127.0.0.1 8001 | grep -q ' 200 '
+}
+
 token_of() { sed -n 's/.*"token":"\([^"]*\)".*/\1/p'; }
 
 post /v1/workspaces "$SOAIG_ADMIN_TOKEN" '{"name":"assistant"}' > /dev/null
@@ -18,6 +29,7 @@ for file in bookshop assistant; do
   SOAIG_ADMIN_URL=http://$api soaigctl apply "$here/$file.yaml" > /dev/null
 done
 
+password_alone
 password=$(od -An -tx1 -N32 /dev/urandom | tr -d ' \n')
 post /v1/users "$SOAIG_ADMIN_TOKEN" "{\"name\":\"demo\",\"password\":\"$password\",\"roles\":{\"*\":\"viewer\"}}" > /dev/null
 session=$(post /v1/session "" "{\"name\":\"demo\",\"password\":\"$password\"}" | token_of)
